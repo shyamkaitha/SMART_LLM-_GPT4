@@ -1,0 +1,12 @@
+logs/
+*.pt
+*.bin
+*.pkl
+*.mp4
+*.zip
+*.tar*
+
+api_key.txt
+.env
+*.env
+*.key
