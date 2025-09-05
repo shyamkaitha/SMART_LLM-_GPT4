@@ -152,6 +152,22 @@ def exec_actions():
 actions_thread = threading.Thread(target=exec_actions)
 actions_thread.start()
 
+def get_agent_id_from_robot(robot):
+    """Safely extract agent ID from robot name with proper error handling."""
+    robot_name = robot['name']
+    
+    # Extract number from robot name (e.g., "robot1" -> 1, "robot2" -> 2)
+    import re
+    match = re.search(r'robot(\d+)', robot_name)
+    if match:
+        robot_num = int(match.group(1))
+        agent_id = robot_num - 1  # Convert to 0-based index
+        if agent_id < 0 or agent_id >= no_robot:
+            raise ValueError(f"Invalid agent ID {agent_id} for robot {robot_name}. Expected 0-{no_robot-1}")
+        return agent_id
+    else:
+        raise ValueError(f"Invalid robot name format: {robot_name}. Expected format: 'robot1', 'robot2', etc.")
+
 def GoToObject(robots, dest_obj):
     print ("Going to ", dest_obj)
     # check if robots is a list
@@ -171,12 +187,17 @@ def GoToObject(robots, dest_obj):
     objs_center = list([obj["axisAlignedBoundingBox"]["center"] for obj in c.last_event.metadata["objects"]])
 
     # look for the location and id of the destination object
+    dest_obj_id = None
+    dest_obj_center = None
     for idx, obj in enumerate(objs):
         match = re.match(dest_obj, obj)
         if match is not None:
             dest_obj_id = obj
             dest_obj_center = objs_center[idx]
             break # find the first instance
+    
+    if dest_obj_id is None:
+        raise ValueError(f"Destination object '{dest_obj}' not found in scene")
         
     dest_obj_pos = [dest_obj_center['x'], dest_obj_center['y'], dest_obj_center['z']] 
     
@@ -190,8 +211,11 @@ def GoToObject(robots, dest_obj):
     
     while all(d > goal_thresh for d in dist_goals):
         for ia, robot in enumerate(robots):
-            robot_name = robot['name']
-            agent_id = int(robot_name[-1]) - 1
+            try:
+                agent_id = get_agent_id_from_robot(robot)
+            except ValueError as e:
+                print(f"Error getting agent ID: {e}")
+                continue
             
             # get the pose of robot        
             metadata = c.last_event.events[agent_id].metadata
@@ -252,21 +276,33 @@ def GoToObject(robots, dest_obj):
     print ("Reached: ", dest_obj)
     
 def PickupObject(robot, pick_obj):
-    robot_name = robot['name']
-    agent_id = int(robot_name[-1]) - 1
+    try:
+        agent_id = get_agent_id_from_robot(robot)
+    except ValueError as e:
+        print(f"Error getting agent ID: {e}")
+        return
+        
     objs = list(set([obj["objectId"] for obj in c.last_event.metadata["objects"]]))
     
+    pick_obj_id = None
     for obj in objs:
         match = re.match(pick_obj, obj)
         if match is not None:
             pick_obj_id = obj
             break # find the first instance
+    
+    if pick_obj_id is None:
+        print(f"Object '{pick_obj}' not found for pickup")
+        return
         
     action_queue.append({'action':'PickupObject', 'objectId':pick_obj_id, 'agent_id':agent_id})
     
 def PutObject(robot, put_obj, recp):
-    robot_name = robot['name']
-    agent_id = int(robot_name[-1]) - 1
+    try:
+        agent_id = get_agent_id_from_robot(robot)
+    except ValueError as e:
+        print(f"Error getting agent ID: {e}")
+        return
     objs = list(set([obj["objectId"] for obj in c.last_event.metadata["objects"]]))
     objs_center = list([obj["axisAlignedBoundingBox"]["center"] for obj in c.last_event.metadata["objects"]])
     objs_dists = list([obj["distance"] for obj in c.last_event.metadata["objects"]])
@@ -285,8 +321,11 @@ def PutObject(robot, put_obj, recp):
     action_queue.append({'action':'PutObject', 'objectId':recp_obj_id, 'agent_id':agent_id})
          
 def SwitchOn(robot, sw_obj):
-    robot_name = robot['name']
-    agent_id = int(robot_name[-1]) - 1
+    try:
+        agent_id = get_agent_id_from_robot(robot)
+    except ValueError as e:
+        print(f"Error getting agent ID: {e}")
+        return
     objs = list(set([obj["objectId"] for obj in c.last_event.metadata["objects"]]))
     
     for obj in objs:
@@ -298,8 +337,11 @@ def SwitchOn(robot, sw_obj):
     action_queue.append({'action':'ToggleObjectOn', 'objectId':sw_obj_id, 'agent_id':agent_id})      
         
 def SwitchOff(robot, sw_obj):
-    robot_name = robot['name']
-    agent_id = int(robot_name[-1]) - 1
+    try:
+        agent_id = get_agent_id_from_robot(robot)
+    except ValueError as e:
+        print(f"Error getting agent ID: {e}")
+        return
     objs = list(set([obj["objectId"] for obj in c.last_event.metadata["objects"]]))
     
     for obj in objs:
@@ -311,8 +353,11 @@ def SwitchOff(robot, sw_obj):
     action_queue.append({'action':'ToggleObjectOff', 'objectId':sw_obj_id, 'agent_id':agent_id})        
 
 def OpenObject(robot, sw_obj):
-    robot_name = robot['name']
-    agent_id = int(robot_name[-1]) - 1
+    try:
+        agent_id = get_agent_id_from_robot(robot)
+    except ValueError as e:
+        print(f"Error getting agent ID: {e}")
+        return
     objs = list(set([obj["objectId"] for obj in c.last_event.metadata["objects"]]))
     
     for obj in objs:
@@ -324,8 +369,11 @@ def OpenObject(robot, sw_obj):
     action_queue.append({'action':'OpenObject', 'objectId':sw_obj_id, 'agent_id':agent_id})
     
 def CloseObject(robot, sw_obj):
-    robot_name = robot['name']
-    agent_id = int(robot_name[-1]) - 1
+    try:
+        agent_id = get_agent_id_from_robot(robot)
+    except ValueError as e:
+        print(f"Error getting agent ID: {e}")
+        return
     objs = list(set([obj["objectId"] for obj in c.last_event.metadata["objects"]]))
     
     for obj in objs:
@@ -337,8 +385,11 @@ def CloseObject(robot, sw_obj):
     action_queue.append({'action':'CloseObject', 'objectId':sw_obj_id, 'agent_id':agent_id}) 
     
 def BreakObject(robot, sw_obj):
-    robot_name = robot['name']
-    agent_id = int(robot_name[-1]) - 1
+    try:
+        agent_id = get_agent_id_from_robot(robot)
+    except ValueError as e:
+        print(f"Error getting agent ID: {e}")
+        return
     objs = list(set([obj["objectId"] for obj in c.last_event.metadata["objects"]]))
     
     for obj in objs:
@@ -350,8 +401,11 @@ def BreakObject(robot, sw_obj):
     action_queue.append({'action':'BreakObject', 'objectId':sw_obj_id, 'agent_id':agent_id}) 
     
 def SliceObject(robot, sw_obj):
-    robot_name = robot['name']
-    agent_id = int(robot_name[-1]) - 1
+    try:
+        agent_id = get_agent_id_from_robot(robot)
+    except ValueError as e:
+        print(f"Error getting agent ID: {e}")
+        return
     objs = list(set([obj["objectId"] for obj in c.last_event.metadata["objects"]]))
     
     for obj in objs:
@@ -363,8 +417,11 @@ def SliceObject(robot, sw_obj):
     action_queue.append({'action':'SliceObject', 'objectId':sw_obj_id, 'agent_id':agent_id})      
   
 def CleanObject(robot, sw_obj):
-    robot_name = robot['name']
-    agent_id = int(robot_name[-1]) - 1
+    try:
+        agent_id = get_agent_id_from_robot(robot)
+    except ValueError as e:
+        print(f"Error getting agent ID: {e}")
+        return
     objs = list(set([obj["objectId"] for obj in c.last_event.metadata["objects"]]))
 
     for obj in objs:

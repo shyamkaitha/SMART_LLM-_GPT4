@@ -59,7 +59,37 @@ def LM(prompt, gpt_version, max_tokens=128, temperature=0, stop=None, logprobs=1
 
 
 def set_api_key(openai_api_key):
-    openai.api_key = Path(openai_api_key + '.txt').read_text()
+    """Safely load OpenAI API key with proper validation and error handling."""
+    import os
+    from pathlib import Path
+    
+    # Prevent path traversal attacks
+    api_key_file = Path(openai_api_key + '.txt').resolve()
+    
+    # Validate that the file is within the current directory
+    current_dir = Path.cwd().resolve()
+    if not str(api_key_file).startswith(str(current_dir)):
+        raise ValueError("API key file path is outside the allowed directory")
+    
+    # Check if file exists
+    if not api_key_file.exists():
+        raise FileNotFoundError(f"API key file not found: {api_key_file}")
+    
+    # Read and validate API key
+    try:
+        api_key = api_key_file.read_text().strip()
+        if not api_key:
+            raise ValueError("API key file is empty")
+        
+        # Basic validation - OpenAI API keys start with 'sk-'
+        if not api_key.startswith('sk-'):
+            raise ValueError("Invalid API key format")
+            
+        openai.api_key = api_key
+        print("API key loaded successfully")
+        
+    except Exception as e:
+        raise RuntimeError(f"Failed to load API key: {str(e)}")
 
 # Function returns object list with name and properties.
 def convert_to_dict_objprop(objs, obj_mass):
