@@ -216,7 +216,7 @@ if __name__ == "__main__":
         else:          
             # gpt 4.0
             messages = [{"role": "system", "content": "You are a Robot Task Allocation Expert. Determine if subtasks must be performed sequentially or in parallel. For skill-based allocation: ensure robot skills match subtask requirements. For mass-based allocation: ensure robot mass capacity >= object mass. Pick the best available option when multiple allocations are possible."},{"role": "user", "content": curr_prompt}]
-            _, text = LM(messages, args.gpt_version, max_tokens=600, frequency_penalty=0.35)
+            _, text = LM(messages, args.gpt_version, max_tokens=400, frequency_penalty=0.4)
 
         allocated_plan.append(text)
     
@@ -251,7 +251,7 @@ if __name__ == "__main__":
         else:            
             # using variants of gpt 4 or 3.5
             messages = [{"role": "system", "content": "You are a Robot Task Allocation Expert. Use single robots per task when possible. Robots cannot hand off objects to each other. CRITICAL: When a robot picks up an object, the SAME robot must perform all subsequent actions with that object (throw, put, etc.). Never use different robots for pickup and throw actions."},{"role": "user", "content": curr_prompt}]
-            _, text = LM(messages, args.gpt_version, max_tokens=1000, frequency_penalty=0.3)
+            _, text = LM(messages, args.gpt_version, max_tokens=400, frequency_penalty=0.4)
 
         code_plan.append(text)
     

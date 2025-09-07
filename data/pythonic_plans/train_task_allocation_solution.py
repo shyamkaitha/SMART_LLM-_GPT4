@@ -131,3 +131,61 @@ objects = [{'name': 'SaltShaker', 'mass': 1.0}, {'name': 'SoapBottle', 'mass': 5
 # For the 'Throw the Fork in the trash' subtask, mass of the Fork is 4.8. Hence the subtask can be performed by any robot with mass capacity greater than or equal to 4.8. However, no individual robot has mass capacity of 4.8. This is a mass gap that needs to be addressed. Form a team of robots. The combined mass capacity of the team must be greater than or equal to 4.8. Team of Robots 1 and 2 have the mass capacity required.
 # For the 'Throw the Spoon in the trash' subtask, mass of the Spoon is 2.0. Hence the subtask can be performed by any robot with mass capacity greater than or equal to 2.0. In this case, Robots 3 has a mass capacity = 2.0.
 # Teams are required since SubTasks can't be performed with individual robots as explained above. The 'Throw the Fork in the trash' subtask is assigned to team of Robots 1 and 2. The 'Throw the Spoon in the trash' subtask is assigned to Robots 3. 
+
+def put_watch_and_keychain_in_drawer(robot_list):
+    # robot_list = [robot1, robot2]
+    # 0: SubTask 1: Put the Watch inside the drawer
+    # 1: Go to the Watch using robot1.
+    GoToObject(robot_list[0],'Watch')
+    # 2: Pick up the Watch using robot1.
+    PickupObject(robot_list[0],'Watch')
+    # 3: Go to the Drawer using robot1.
+    GoToObject(robot_list[0],'Drawer')
+    # 4: Open the Drawer using robot1.
+    OpenObject(robot_list[0],'Drawer')
+    # 5: Put Watch in the Drawer using robot1
+    PutObject(robot_list[0],'Watch', 'Drawer')
+    # 6: Close Drawer using robot1
+    CloseObject(robot_list[0],'Drawer')
+    
+    # 0: SubTask 2: Put the KeyChain inside the drawer
+    # 1: Go to the KeyChain using robot2.
+    GoToObject(robot_list[1],'KeyChain')
+    # 2: Pick up the KeyChain using robot2.
+    PickupObject(robot_list[1],'KeyChain')
+    # 3: Go to the Drawer using robot2.
+    GoToObject(robot_list[1],'Drawer')
+    # 4: Open the Drawer using robot2.
+    OpenObject(robot_list[1],'Drawer')
+    # 5: Put KeyChain in the Drawer using robot2
+    PutObject(robot_list[1],'KeyChain', 'Drawer')
+    # 6: Close Drawer using robot2
+    CloseObject(robot_list[1],'Drawer')
+
+# Execute SubTask 1
+put_watch_and_keychain_in_drawer([robots[0], robots[1]])
+# Task put watch and keychain in drawer is done
+
+def turn_on_sink_faucet_and_put_toilet_paper_in_trash(robot_list):
+    # robot_list = [robot1, robot2]
+    # 0: SubTask 1: Turn on Sink faucet
+    # 1: Go to the Sink using robot1.
+    GoToObject(robot_list[0],'Sink')
+    # 2: Go to the Faucet using robot1.
+    GoToObject(robot_list[0],'Faucet')
+    # 3: Switch on the Faucet using robot1.
+    SwitchOn(robot_list[0],'Faucet')
+    
+    # 0: SubTask 2: Put toilet paper in the trash
+    # 1: Go to the ToiletPaper using robot2.
+    GoToObject(robot_list[1],'ToiletPaper')
+    # 2: Pick up the ToiletPaper using robot2.
+    PickupObject(robot_list[1],'ToiletPaper')
+    # 3: Go to the GarbageCan using robot2.
+    GoToObject(robot_list[1],'GarbageCan')
+    # 4: Put ToiletPaper in the GarbageCan using robot2.
+    PutObject(robot_list[1],'ToiletPaper', 'GarbageCan')
+
+# Execute SubTask 1
+turn_on_sink_faucet_and_put_toilet_paper_in_trash([robots[0], robots[1]])
+# Task turn on sink faucet and put toilet paper in trash is done 

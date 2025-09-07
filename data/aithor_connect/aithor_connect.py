@@ -42,15 +42,15 @@ for i in range (no_robot):
 
 def exec_actions():
     global total_exec, success_exec
-    # delete if current output already exist
-    cur_path = os.path.dirname(__file__) + "/*/"
+    # delete if current output already exist (for agent folders only)
+    cur_path = os.path.dirname(__file__).rstrip('/') + "/agent_*/"
     for x in glob(cur_path, recursive = True):
         shutil.rmtree (x)
     
     # create new folders to save the images from the agents
     for i in range(no_robot):
         folder_name = "agent_" + str(i+1)
-        folder_path = os.path.dirname(__file__) + "/" + folder_name
+        folder_path = os.path.dirname(__file__).rstrip('/') + "/" + folder_name
         if not os.path.exists(folder_path):
             os.makedirs(folder_path)
     
@@ -168,11 +168,11 @@ def exec_actions():
                 
             for i,e in enumerate(multi_agent_event.events):
                 cv2.imshow('agent%s' % i, e.cv2img)
-                f_name = os.path.dirname(__file__) + "/agent_" + str(i+1) + "/img_" + str(img_counter).zfill(5) + ".png"
+                f_name = os.path.dirname(__file__).rstrip('/') + "/agent_" + str(i+1) + "/img_" + str(img_counter).zfill(5) + ".png"
                 cv2.imwrite(f_name, e.cv2img)
             top_view_rgb = cv2.cvtColor(c.last_event.events[0].third_party_camera_frames[-1], cv2.COLOR_BGR2RGB)
             cv2.imshow('Top View', top_view_rgb)
-            f_name = os.path.dirname(__file__) + "/top_view/img_" + str(img_counter).zfill(5) + ".png"
+            f_name = os.path.dirname(__file__).rstrip('/') + "/top_view/img_" + str(img_counter).zfill(5) + ".png"
             cv2.imwrite(f_name, top_view_rgb)
             if cv2.waitKey(25) & 0xFF == ord('q'):
                 break
@@ -207,14 +207,70 @@ def GoToObject(robots, dest_obj):
         pos_arr = dest_obj_id.split("|")
         dest_obj_center = {'x': float(pos_arr[1]), 'y': float(pos_arr[2]), 'z': float(pos_arr[3])}
     else:
+        # Robust object matching with case-insensitive and flexible matching
+        dest_obj_id = None
+        dest_obj_center = None
+        
+        # First try: Exact match (case-sensitive)
         for idx, obj in enumerate(objs):
-            
-            match = re.match(dest_obj, obj)
-            if match is not None:
+            # Extract object name without coordinates (before the first '|')
+            obj_name = obj.split('|')[0]
+            if dest_obj == obj_name:
                 dest_obj_id = obj
                 dest_obj_center = objs_center[idx]
                 if dest_obj_center != {'x': 0.0, 'y': 0.0, 'z': 0.0}:
-                    break # find the first instance
+                    break
+        
+        # Second try: Case-insensitive exact match
+        if dest_obj_id is None:
+            for idx, obj in enumerate(objs):
+                # Extract object name without coordinates (before the first '|')
+                obj_name = obj.split('|')[0]
+                if dest_obj.lower() == obj_name.lower():
+                    dest_obj_id = obj
+                    dest_obj_center = objs_center[idx]
+                    if dest_obj_center != {'x': 0.0, 'y': 0.0, 'z': 0.0}:
+                        break
+        
+        # Third try: Case-insensitive substring match
+        if dest_obj_id is None:
+            for idx, obj in enumerate(objs):
+                # Extract object name without coordinates (before the first '|')
+                obj_name = obj.split('|')[0]
+                if dest_obj.lower() in obj_name.lower() or obj_name.lower() in dest_obj.lower():
+                    dest_obj_id = obj
+                    dest_obj_center = objs_center[idx]
+                    if dest_obj_center != {'x': 0.0, 'y': 0.0, 'z': 0.0}:
+                        break
+        
+        # Fourth try: Common object name mappings
+        if dest_obj_id is None:
+            object_mappings = {
+                'TrashCan': 'GarbageCan',
+                'GarbageCan': 'TrashCan', 
+                'Keychain': 'KeyChain',
+                'KeyChain': 'Keychain',
+                'SoapBar': 'BarOfSoap',
+                'BarOfSoap': 'SoapBar',
+                'ScrubBrush': 'DishSponge',
+                'DishSponge': 'ScrubBrush'
+            }
+            
+            mapped_name = object_mappings.get(dest_obj)
+            if mapped_name:
+                for idx, obj in enumerate(objs):
+                    # Extract object name without coordinates (before the first '|')
+                    obj_name = obj.split('|')[0]
+                    if mapped_name == obj_name:
+                        dest_obj_id = obj
+                        dest_obj_center = objs_center[idx]
+                        if dest_obj_center != {'x': 0.0, 'y': 0.0, 'z': 0.0}:
+                            break
+        
+        # If still no match, raise an error with helpful information
+        if dest_obj_id is None:
+            available_objects = [obj for obj in objs if objs_center[objs.index(obj)] != {'x': 0.0, 'y': 0.0, 'z': 0.0}]
+            raise ValueError(f"Object '{dest_obj}' not found. Available objects: {available_objects}")
         
     print ("Going to ", dest_obj_id, dest_obj_center)
         
@@ -331,16 +387,76 @@ def PutObject(robot, put_obj, recp):
     metadata = c.last_event.events[agent_id].metadata
     robot_location = [metadata["agent"]["position"]["x"], metadata["agent"]["position"]["y"], metadata["agent"]["position"]["z"]]
     dist_to_recp = 9999999 # distance b/w robot and the recp obj
+    
+    # Robust object matching with case-insensitive and flexible matching
+    recp_obj_id = None
+    dest_obj_center = None
+    
+    # First try: Exact match (case-sensitive)
     for idx, obj in enumerate(objs):
-        match = re.match(recp, obj)
-        if match is not None:
+        # Extract object name without coordinates (before the first '|')
+        obj_name = obj.split('|')[0]
+        if recp == obj_name:
             dist = objs_dists[idx]
             if dist < dist_to_recp:
                 recp_obj_id = obj
                 dest_obj_center = objs_center[idx]
                 dist_to_recp = dist
-                
     
+    # Second try: Case-insensitive exact match
+    if recp_obj_id is None:
+        for idx, obj in enumerate(objs):
+            # Extract object name without coordinates (before the first '|')
+            obj_name = obj.split('|')[0]
+            if recp.lower() == obj_name.lower():
+                dist = objs_dists[idx]
+                if dist < dist_to_recp:
+                    recp_obj_id = obj
+                    dest_obj_center = objs_center[idx]
+                    dist_to_recp = dist
+    
+    # Third try: Case-insensitive substring match
+    if recp_obj_id is None:
+        for idx, obj in enumerate(objs):
+            # Extract object name without coordinates (before the first '|')
+            obj_name = obj.split('|')[0]
+            if recp.lower() in obj_name.lower() or obj_name.lower() in recp.lower():
+                dist = objs_dists[idx]
+                if dist < dist_to_recp:
+                    recp_obj_id = obj
+                    dest_obj_center = objs_center[idx]
+                    dist_to_recp = dist
+    
+    # Fourth try: Common object name mappings
+    if recp_obj_id is None:
+        object_mappings = {
+            'TrashCan': 'GarbageCan',
+            'GarbageCan': 'TrashCan', 
+            'Keychain': 'KeyChain',
+            'KeyChain': 'Keychain',
+            'SoapBar': 'BarOfSoap',
+            'BarOfSoap': 'SoapBar',
+            'ScrubBrush': 'DishSponge',
+            'DishSponge': 'ScrubBrush'
+        }
+        
+        mapped_name = object_mappings.get(recp)
+        if mapped_name:
+            for idx, obj in enumerate(objs):
+                # Extract object name without coordinates (before the first '|')
+                obj_name = obj.split('|')[0]
+                if mapped_name == obj_name:
+                    dist = objs_dists[idx]
+                    if dist < dist_to_recp:
+                        recp_obj_id = obj
+                        dest_obj_center = objs_center[idx]
+                        dist_to_recp = dist
+    
+    # If still no match, raise an error with helpful information
+    if recp_obj_id is None:
+        available_objects = [obj for obj in objs if objs_center[objs.index(obj)] != {'x': 0.0, 'y': 0.0, 'z': 0.0}]
+        raise ValueError(f"Object '{recp}' not found. Available objects: {available_objects}")
+                
     global recp_id         
     # if recp_id is not None:
     #     recp_obj_id = recp_id

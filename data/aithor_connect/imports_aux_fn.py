@@ -28,19 +28,40 @@ def distance_pts(p1: Tuple[float, float, float], p2: Tuple[float, float, float])
 
 def generate_video():
     frame_rate = 5
-    # input_path, prefix, char_id=0, image_synthesis=['normal'], frame_rate=5
-    cur_path = os.path.dirname(__file__) + "/*/"
-    for imgs_folder in glob(cur_path, recursive = False):
-        view = imgs_folder.split('/')[-2]
-        if not os.path.isdir(imgs_folder):
-            print("The input path: {} you specified does not exist.".format(imgs_folder))
-        else:
+    # Only process the current log directory (where __file__ points to)
+    current_log_dir = os.path.dirname(__file__)
+    
+    # Look for agent directories and top_view directory in the current log directory only
+    agent_pattern = os.path.join(current_log_dir, "agent_*")
+    top_view_pattern = os.path.join(current_log_dir, "top_view")
+    
+    # Process agent directories
+    for imgs_folder in glob(agent_pattern):
+        if os.path.isdir(imgs_folder):
+            view = os.path.basename(imgs_folder)  # e.g., "agent_1", "agent_2"
+            img_files = glob(f"{imgs_folder}/img_*.png")
+            if img_files:
+                command_set = ['ffmpeg', '-y', '-i',
+                                    '{}/img_%05d.png'.format(imgs_folder), 
+                                    '-framerate', str(frame_rate),
+                                    '-pix_fmt', 'yuv420p',
+                                    '{}/video_{}.mp4'.format(current_log_dir, view)]
+                subprocess.call(command_set)
+            else:
+                print(f"No image files found in {imgs_folder}, skipping video generation.")
+    
+    # Process top_view directory
+    if os.path.isdir(top_view_pattern):
+        img_files = glob(f"{top_view_pattern}/img_*.png")
+        if img_files:
             command_set = ['ffmpeg', '-y', '-i',
-                                '{}/img_%05d.png'.format(imgs_folder), 
+                                '{}/img_%05d.png'.format(top_view_pattern), 
                                 '-framerate', str(frame_rate),
                                 '-pix_fmt', 'yuv420p',
-                                '{}/video_{}.mp4'.format(os.path.dirname(__file__), view)]
+                                '{}/video_top_view.mp4'.format(current_log_dir)]
             subprocess.call(command_set)
+        else:
+            print(f"No image files found in {top_view_pattern}, skipping video generation.")
         
 
 

@@ -20,8 +20,9 @@ def compile_aithor_exec_file(expt_name):
     
     # append the imports to the file
     import_file = Path(os.getcwd() + "/data/aithor_connect/imports_aux_fn.py").read_text()
-    # Fix __file__ references with log_path
-    import_file = import_file.replace("__file__", f'"{log_path}"')
+    # Fix __file__ references with log_path (ensure no trailing slash to prevent double slashes)
+    log_path_clean = log_path.rstrip('/')
+    import_file = import_file.replace("__file__", f'"{log_path_clean}"')
     executable_plan += (import_file + "\n")
     
     # append the list of robots and floor plan number
@@ -41,8 +42,8 @@ def compile_aithor_exec_file(expt_name):
     
     # append the ai thoe connector and helper fns
     connector_file = Path(os.getcwd() + "/data/aithor_connect/aithor_connect.py").read_text()
-    # Fix __file__ references with log_path
-    connector_file = connector_file.replace("__file__", f'"{log_path}"')
+    # Fix __file__ references with log_path (ensure no trailing slash to prevent double slashes)
+    connector_file = connector_file.replace("__file__", f'"{log_path_clean}"')
     executable_plan += (connector_file + "\n")
     
     # append the allocated plan
@@ -53,8 +54,8 @@ def compile_aithor_exec_file(expt_name):
 
     # append the task thread termination
     terminate_plan = Path(os.getcwd() + "/data/aithor_connect/end_thread.py").read_text()
-    # Fix __file__ references with log_path
-    terminate_plan = terminate_plan.replace("__file__", f'"{log_path}"')
+    # Fix __file__ references with log_path (ensure no trailing slash to prevent double slashes)
+    terminate_plan = terminate_plan.replace("__file__", f'"{log_path_clean}"')
     executable_plan += (terminate_plan + "\n")
 
     with open(f"{log_path}/executable_plan.py", 'w') as d:
