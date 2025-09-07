@@ -112,7 +112,7 @@ if __name__ == "__main__":
     parser.add_argument("--test-set", type=str, default="final_test", 
                         choices=['final_test'])
     
-    parser.add_argument("--log-results", type=bool, default=True)
+    parser.add_argument("--no-log-results", action="store_true", help="Disable logging of results")
     
     args = parser.parse_args()
 
@@ -216,7 +216,13 @@ if __name__ == "__main__":
         else:          
             # gpt 4.0
             messages = [{"role": "system", "content": "You are a Robot Task Allocation Expert. Determine if subtasks must be performed sequentially or in parallel. For skill-based allocation: ensure robot skills match subtask requirements. For mass-based allocation: ensure robot mass capacity >= object mass. Pick the best available option when multiple allocations are possible."},{"role": "user", "content": curr_prompt}]
-            _, text = LM(messages, args.gpt_version, max_tokens=400, frequency_penalty=0.4)
+            # Adjust max_tokens based on model version
+            if "gpt-4" in args.gpt_version and "gpt-4o" not in args.gpt_version:
+                # GPT-4 has smaller context window, use smaller max_tokens
+                _, text = LM(messages, args.gpt_version, max_tokens=150, frequency_penalty=0.6)
+            else:
+                # GPT-4o and other models can handle larger context
+                _, text = LM(messages, args.gpt_version, max_tokens=200, frequency_penalty=0.6)
 
         allocated_plan.append(text)
     
@@ -251,13 +257,19 @@ if __name__ == "__main__":
         else:            
             # using variants of gpt 4 or 3.5
             messages = [{"role": "system", "content": "You are a Robot Task Allocation Expert. Use single robots per task when possible. Robots cannot hand off objects to each other. CRITICAL: When a robot picks up an object, the SAME robot must perform all subsequent actions with that object (throw, put, etc.). Never use different robots for pickup and throw actions."},{"role": "user", "content": curr_prompt}]
-            _, text = LM(messages, args.gpt_version, max_tokens=400, frequency_penalty=0.4)
+            # Adjust max_tokens based on model version
+            if "gpt-4" in args.gpt_version and "gpt-4o" not in args.gpt_version:
+                # GPT-4 has smaller context window, use smaller max_tokens
+                _, text = LM(messages, args.gpt_version, max_tokens=1200, frequency_penalty=0.4)
+            else:
+                # GPT-4o and other models can handle larger context
+                _, text = LM(messages, args.gpt_version, max_tokens=1400, frequency_penalty=0.4)
 
         code_plan.append(text)
     
     # save generated plan
     exec_folders = []
-    if args.log_results:
+    if not args.no_log_results:
         line = {}
         now = datetime.now() # current date and time
         date_time = now.strftime("%m-%d-%Y-%H-%M-%S")

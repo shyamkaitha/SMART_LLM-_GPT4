@@ -12,53 +12,53 @@
 def put_egg_in_fridge():
     # 0: SubTask 1: Put an Egg in the Fridge
     # 1: Go to the Egg.
-    GoToObject('Egg')
+    GoToObject('robot', 'Egg')
     # 2: Pick up the Egg.
-    PickupObject('Egg')
+    PickupObject('robot', 'Egg')
     # 3: go to the Fridge.
-    GoToObject('Fridge')
+    GoToObject('robot', 'Fridge')
     # 4: Open the Fridge.
-    OpenObject('Fridge')
+    OpenObject('robot', 'Fridge')
     # 5: place the Egg inside the Fridge
-    PutObject('Egg', 'Fridge')
+    PutObject('robot', 'Egg', 'Fridge')
     # 6: Close the Fridge.
-    CloseObject('Fridge')
+    CloseObject('robot', 'Fridge')
 
 def prepare_apple_slices():
     # 0: SubTask 2: Prepare Apple Slices
     # 1: Go to the Knife.
-    GoToObject('Knife')
+    GoToObject('robot', 'Knife')
     # 2: Pick up the Knife.
-    PickupObject('Knife')
+    PickupObject('robot', 'Knife')
     # 3: Go to the Apple.
-    GoToObject('Apple')
+    GoToObject('robot', 'Apple')
     # 4: Cut the Apple into slices.
-    SliceObject('Apple')
+    SliceObject('robot', 'Apple')
     # 5: Go to the diningtable.
-    GoToObject('DiningTable')
+    GoToObject('robot', 'DiningTable')
     # 6: Put the Knife on the diningtable.
-    PutObject('Knife', 'DiningTable')
+    PutObject('robot', 'Knife', 'DiningTable')
 
 def place_pot_with_apple_slices():
     # 0: SubTask 3: Place the Pot with Apple Slices in the Fridge
     # 1: Go to the Apple slice.
-    GoToObject('Apple')
+    GoToObject('robot', 'Apple')
     # 2: Pick up a slice of Apple.
-    PickupObject('Apple')
+    PickupObject('robot', 'Apple')
     # 3: Go to the pot.
-    GoToObject('Pot')
+    GoToObject('robot', 'Pot')
     # 4: Place the Apple slice in the pot.
-    PutObject('Apple', 'Pot')
+    PutObject('robot', 'Apple', 'Pot')
     # 5: Pick up the pot.
-    PickupObject('Pot')
+    PickupObject('robot', 'Pot')
     # 6: Go to the refrigerator.
-    GoToObject('Fridge')
+    GoToObject('robot', 'Fridge')
     # 7: Open the Fridge, 
-    OpenObject('Fridge')
+    OpenObject('robot', 'Fridge')
     # 8: Put the pot in the refrigerator.
-    PutObject('Pot', 'Fridge')
+    PutObject('robot', 'Pot', 'Fridge')
     # 9: Close the Fridge.
-    CloseObject('Fridge')
+    CloseObject('robot', 'Fridge')
 
 # Parallelize SubTask 1 and SubTask 2
 task1_thread = threading.Thread(target=put_egg_in_fridge)
@@ -94,64 +94,64 @@ place_pot_with_apple_slices()
 def cook_egg_and_put_in_fridge():
     # 0: SubTask 1: Cook an Egg and put it back inside the Fridge
     # 1: go to the fridge
-    GoToObject('Egg')
+    GoToObject('robot', 'Egg')
     # 2: pick up the egg
-    PickupObject('Egg')
+    PickupObject('robot', 'Egg')
     # 3: walk towards the microwave
-    GoToObject('Microwave')
+    GoToObject('robot', 'Microwave')
     # 4: open the microwave door
-    OpenObject('Microwave')
+    OpenObject('robot', 'Microwave')
     # 5: Put the Egg inside the Microwave
-    PutObject('Egg', 'Microwave')
+    PutObject('robot', 'Egg', 'Microwave')
     # 6: Close the Microwave
-    CloseObject('Microwave')
+    CloseObject('robot', 'Microwave')
     # 7: Switch on Microwave
-    SwitchOn('Microwave')
+    SwitchOn('robot', 'Microwave')
     # 8: Wait for a while to let the egg cook.
     time.sleep(5)
     # 9: Switch off Microwave
-    SwitchOff('Microwave')
+    SwitchOff('robot', 'Microwave')
     # 10: Open the Microwave door
-    OpenObject('Microwave')
+    OpenObject('robot', 'Microwave')
     # 11: Take the Egg out
-    PickupObject('Egg')
+    PickupObject('robot', 'Egg')
     # 12: Close the Microwave
-    CloseObject('Microwave')
+    CloseObject('robot', 'Microwave')
     # 11: Go to the Fridge
-    GoToObject('Fridge')
+    GoToObject('robot', 'Fridge')
     # 12: Open the Fridge
-    OpenObject('Fridge')
+    OpenObject('robot', 'Fridge')
     # 13: Put the Egg inside to cool it
-    PutObject('Egg', 'Fridge')
+    PutObject('robot', 'Egg', 'Fridge')
     # 14: Close the Fridge
-    CloseObject('Fridge')
+    CloseObject('robot', 'Fridge')
 
 def chill_bread_and_put_on_counter():
     # 0: SubTask 2: Chill the bread from the counter then put it on the counter
     # 1: Go to the Bread
-    GoToObject('Bread')
+    GoToObject('robot', 'Bread')
     # 2: Grab the bread
-    PickupObject('Bread')
+    PickupObject('robot', 'Bread')
     # 3: Go to Fridge.
-    GoToObject('Fridge')
+    GoToObject('robot', 'Fridge')
     # 4: Open Fridge
-    OpenObject('Fridge')
+    OpenObject('robot', 'Fridge')
     # 5: Put Bread in Fridge
-    PutObject('Bread', 'Fridge')
+    PutObject('robot', 'Bread', 'Fridge')
     # 6: Close Fridge
-    CloseObject('Fridge')
+    CloseObject('robot', 'Fridge')
     # 7: Wait for a while to let the bread c0ol.
     time.sleep(5)
     # 8: Open Fridge
-    OpenObject('Fridge')
+    OpenObject('robot', 'Fridge')
     # 9: Take bread out
-    PickupObject('Bread')
+    PickupObject('robot', 'Bread')
     # 10: Close Fridge
-    CloseObject('Fridge')
+    CloseObject('robot', 'Fridge')
     # 11: Go to the counter.
-    GoToObject('Countertop')
+    GoToObject('robot', 'Countertop')
     # 12: Put the bread on the counter.
-    PutObject('Bread', 'CounterTop')
+    PutObject('robot', 'Bread', 'CounterTop')
 
 # Parallelize SubTask 1 and SubTask 2
 task1_thread = threading.Thread(target=cook_egg_and_put_in_fridge)
@@ -185,83 +185,83 @@ task2_thread.join()
 def slice_ingredients():
     # 0: SubTask 1: Slice the Lettuce, Tomato, and Bread
     # 1: Go to the Knife.
-    GoToObject('Knife')
+    GoToObject('robot', 'Knife')
     # 2: Pick up the Knife.
-    PickupObject('Knife')
+    PickupObject('robot', 'Knife')
     # 3: Go to the Lettuce.
-    GoToObject('Lettuce')
+    GoToObject('robot', 'Lettuce')
     # 4: Slice the Lettuce.
-    SliceObject('Lettuce')
+    SliceObject('robot', 'Lettuce')
     # 5: Go to the Tomato.
-    GoToObject('Tomato')
+    GoToObject('robot', 'Tomato')
     # 6: Slice the Tomato.
-    SliceObject('Tomato')
+    SliceObject('robot', 'Tomato')
     # 7: Go to the Bread.
-    GoToObject('Bread')
+    GoToObject('robot', 'Bread')
     # 8: Slice the Bread.
-    SliceObject('Bread')
+    SliceObject('robot', 'Bread')
     # 9: Go to the countertop.
-    GoToObject('CounterTop')
+    GoToObject('robot', 'CounterTop')
     # 10: Put the Knife back on the CounterTop.
-    PutObject('Knife', 'CounterTop')
+    PutObject('robot', 'Knife', 'CounterTop')
 
 def wash_plate():
     # 0: SubTask 2: Wash the Plate
     # 1: Go to the Plate.
-    GoToObject('Plate')
+    GoToObject('robot', 'Plate')
     # 2: Pick up the Plate.
-    PickupObject('Plate')
+    PickupObject('robot', 'Plate')
     # 3: Go to the Sink.
-    GoToObject('Sink')
+    GoToObject('robot', 'Sink')
     # 4: Put the plate inside the sink
-    PutObject('Plate', 'Sink')
+    PutObject('robot', 'Plate', 'Sink')
     # 5: Switch on the Faucet to clean the Plate
-    SwitchOn('Faucet')
+    SwitchOn('robot', 'Faucet')
     # 6: Wait for a while to let the plate clean.
     time.sleep(5)
     # 7: Switch off the Faucet
-    SwitchOff('Faucet')
+    SwitchOff('robot', 'Faucet')
     # 8: Pick up the clean Plate.
-    PickupObject('Plate')
+    PickupObject('robot', 'Plate')
     # 9: Go to the CounterTop.
-    GoToObject('CounterTop')
+    GoToObject('robot', 'CounterTop')
     # 10: Place the Plate on the CounterTop
-    PutObject('Plate', 'CounterTop')
+    PutObject('robot', 'Plate', 'CounterTop')
 
 def assemble_sandwich():
     # 0: SubTask 3: Assemble the Sandwich
     # 1: Go to the Bread slice.
-    GoToObject('Bread')
+    GoToObject('robot', 'Bread')
     # 2: Pick up the Bread slice.
-    PickupObject('Bread')
+    PickupObject('robot', 'Bread')
     # 3: Go to the Plate.
-    GoToObject('Plate')
+    GoToObject('robot', 'Plate')
     # 4: Place a slice of Bread on the Plate
-    PutObject('Bread', 'Plate')
+    PutObject('robot', 'Bread', 'Plate')
     # 5: Go to the Lettuce.
-    GoToObject('Lettuce')
+    GoToObject('robot', 'Lettuce')
     # 6: Pick up the Lettuce.
-    PickupObject('Lettuce')
+    PickupObject('robot', 'Lettuce')
     # 7: Go to the Plate.
-    GoToObject('Plate')
+    GoToObject('robot', 'Plate')
     # 8: Place a slice of Lettuce on the Plate
-    PutObject('Lettuce', 'Plate')
+    PutObject('robot', 'Lettuce', 'Plate')
     # 9: Go to the Tomato.
-    GoToObject('Tomato')
+    GoToObject('robot', 'Tomato')
     # 10: Pick up the Tomato.
-    PickupObject('Tomato')
+    PickupObject('robot', 'Tomato')
     # 11: Go to the Plate.
-    GoToObject('Plate')
+    GoToObject('robot', 'Plate')
     # 12: Place a slice of Tomato on the Plate
-    PutObject('Tomato', 'Plate')
+    PutObject('robot', 'Tomato', 'Plate')
     # 13: Go to another Bread slice.
-    GoToObject('Bread')
+    GoToObject('robot', 'Bread')
     # 14: Pick up the Bread slice.
-    PickupObject('Bread')
+    PickupObject('robot', 'Bread')
     # 15: Go to the Plate.
-    GoToObject('Plate')
+    GoToObject('robot', 'Plate')
     # 17: Place another slice of Bread on top of the Plate.
-    PutObject('Bread', 'Plate')
+    PutObject('robot', 'Bread', 'Plate')
 
 # Parallelize SubTask 1 and SubTask 2
 task1_thread = threading.Thread(target=slice_ingredients)
@@ -297,48 +297,48 @@ assemble_sandwich()
 def prepare_potato():
     # 0: SubTask 1: Prepare the Potato
     # 1: Go to the Knife.
-    GoToObject('Knife')
+    GoToObject('robot', 'Knife')
     # 2: Pick up the Knife.
-    PickupObject('Knife')
+    PickupObject('robot', 'Knife')
     # 3: Go to the Potato.
-    GoToObject('Potato')
+    GoToObject('robot', 'Potato')
     # 4: Slice the Potato.
-    SliceObject('Potato')
+    SliceObject('robot', 'Potato')
     # 5: Go to the countertop.
-    GoToObject('CounterTop')
+    GoToObject('robot', 'CounterTop')
     # 6: Put the Knife back on the CounterTop.
-    PutObject('Knife', 'CounterTop')
+    PutObject('robot', 'Knife', 'CounterTop')
 
 def fry_potato():
     # 0: SubTask 2: Fry the Potato
     # 1: Go to the sliced Potato.
-    GoToObject('Potato')
+    GoToObject('robot', 'Potato')
     # 2: Pick up the sliced Potato.
-    PickupObject('Potato')
+    PickupObject('robot', 'Potato')
     # 3: Go to the Pan.
-    GoToObject('Pan')
+    GoToObject('robot', 'Pan')
     # 4: Put the sliced Potato in the Pan.
-    PutObject('Potato', 'Pan')
+    PutObject('robot', 'Potato', 'Pan')
     # 5: Pick up the pan with potato in it.
-    PickupObject('Pan')
+    PickupObject('robot', 'Pan')
     # 6: Go to the StoveBurner.
-    GoToObject('StoveBurner')
+    GoToObject('robot', 'StoveBurner')
     # 7: Put the Pan on the stove burner.
-    PutObject('Pan', 'StoveBurner')
+    PutObject('robot', 'Pan', 'StoveBurner')
     # 7: Switch on the StoveKnob.
-    SwitchOn('StoveKnob')
+    SwitchOn('robot', 'StoveKnob')
     # 7: Wait for a while to let the Potato fry.
     time.sleep(5)
     # 8: Switch off the StoveKnob.
-    SwitchOff('StoveKnob')
+    SwitchOff('robot', 'StoveKnob')
     # 9: Go to the Potato.
-    GoToObject('Potato')
+    GoToObject('robot', 'Potato')
     # 10: Pick up the Potato.
-    PickupObject('Potato')
+    PickupObject('robot', 'Potato')
     # 11: Go to the Plate.
-    GoToObject('Plate')
+    GoToObject('robot', 'Plate')
     # 12: Put the fried Potato on the Plate.
-    PutObject('Potato', 'Plate')
+    PutObject('robot', 'Potato', 'Plate')
 
 # Execute SubTask 1
 prepare_potato()
@@ -363,17 +363,17 @@ fry_potato()
 def put_apple_in_fridge():
     # 0: SubTask 1: Put apple in the fridge
     # 1: Go to the Apple.
-    GoToObject('Apple')
+    GoToObject('robot', 'Apple')
     # 2: Pick up the Apple.
-    PickupObject('Apple')
+    PickupObject('robot', 'Apple')
     # 3: Go to the Fridge.
-    GoToObject('Fridge')
+    GoToObject('robot', 'Fridge')
     # 4: Open the Fridge.
-    OpenObject('Fridge')
+    OpenObject('robot', 'Fridge')
     # 5: Put Apple in the Fridge
-    PutObject('Apple', 'Fridge')
+    PutObject('robot', 'Apple', 'Fridge')
     # 6: Close Fridge
-    CloseObject('Fridge')
+    CloseObject('robot', 'Fridge')
 
 # Execute SubTask 1
 put_apple_in_fridge()
