@@ -5,26 +5,26 @@
 # We can perform SubTask 1 
 
 # CODE
-def wash_fork():
+def wash_fork(robot_list):
+    # robot_list = [robot1]
     # 0: SubTask 1: Wash the Fork
-    # 1: Go to the Fork.
-    GoToObject('Fork')
-    # 2: Pick up the Fork.
-    PickupObject('Fork')
-    # 3: Go to the Sink.
-    GoToObject('Sink')
-    # 4: Put the Fork inside the Sink
-    PutObject('Fork', 'Sink')
-    # 5: Switch on the Faucet to clean the Fork
-    SwitchOn('Faucet')
+    # 1: Go to the Fork using robot1.
+    GoToObject(robot_list[0],'Fork')
+    # 2: Pick up the Fork using robot1.
+    PickupObject(robot_list[0],'Fork')
+    # 3: Go to the Sink using robot1.
+    GoToObject(robot_list[0],'Sink')
+    # 4: Put the Fork inside the Sink using robot1.
+    PutObject(robot_list[0],'Fork', 'Sink')
+    # 5: Switch on the Faucet to clean the Fork using robot1.
+    SwitchOn(robot_list[0],'Faucet')
     # 6: Wait for a while to let the Fork clean.
     time.sleep(5)
-    # 7: Switch off the Faucet
-    SwitchOff('Faucet')
-# Perform SubTask 1
-task1_thread = threading.Thread(target=wash_fork)
-# Start executing SubTask 1 
-task1_thread.start()
+    # 7: Switch off the Faucet using robot1.
+    SwitchOff(robot_list[0],'Faucet')
+
+# Execute SubTask 1
+wash_fork([robots[0]])
 # Task wash the fork is done
 
 # TASK ALLOCATION
@@ -159,8 +159,8 @@ def slice_potato(robot_list):
     PickupObject(robot_list[1],'Knife')
     # 3: Go to the Potato using robot3.
     GoToObject(robot_list[1],'Potato')
-    # 4: Slice the Potato using robot1.
-    SliceObject(robot_list[0],'Potato')
+    # 4: Slice the Potato using robot3.
+    SliceObject(robot_list[1],'Potato')
     # 5: Go to the countertop using robot3.
     GoToObject(robot_list[1],'CounterTop')
     # 6: Put the Knife back on the CounterTop using robot3.
@@ -190,7 +190,7 @@ def throw_fork_in_trash():
     # 1: Go to the GarbageCan.
     GoToObject('GarbageCan')
     # 2: Throw the Fork in the GarbageCan.
-    ThrowObject('Fork', 'GarbageCan')
+    ThrowObject('Fork')
 
 # Execute SubTask 1
 pick_up_fork()
@@ -214,18 +214,18 @@ robots = [{'name': 'robot1', 'skills': ['GoToObject', 'OpenObject', 'CloseObject
 def pick_up_fork(robot_list):
     # robot_list = [robot1,robot2]
     # 0: SubTask 1: Pick up the Fork
-    # 1: Go to the Fork using robot1 and robot2 togethor.
-    GoToObject(robot_list,'Fork')
-    # 2: Pick up the Fork using robot1 and robot2 togethor.
-    PickupObject(robot_list,'Fork')
+    # 1: Go to the Fork using robot1.
+    GoToObject(robot_list[0],'Fork')
+    # 2: Pick up the Fork using robot1.
+    PickupObject(robot_list[0],'Fork')
 
-def throw_fork_in_trash():
+def throw_fork_in_trash(robot_list):
     # robot_list = [robot1,robot3]
     # 0: SubTask 2: Throw the Fork in the Trash
-    # 1: Go to the GarbageCan using robot1 and robot3 togethor.
-    GoToObject(robot_list,'GarbageCan')
-    # 2: Throw the Fork in the GarbageCan using robot1 and robot3 togethor.
-    ThrowObject(robot_list,'Fork', 'GarbageCan')
+    # 1: Go to the GarbageCan using robot1.
+    GoToObject(robot_list[0],'GarbageCan')
+    # 2: Throw the Fork in the GarbageCan using robot1.
+    ThrowObject(robot_list[0],'Fork')
 
 # Execute SubTask 1
 pick_up_fork([robots[0],robots[1]])
@@ -234,3 +234,101 @@ pick_up_fork([robots[0],robots[1]])
 throw_fork_in_trash([robots[0],robots[2]])
 
 # Task throw the fork in the trash is done
+
+# EXAMPLE 4 - Task Description: Throw apple in trash (CORRECT ThrowObject usage - SAME ROBOT PATTERN)
+# GENERAL TASK DECOMPOSITION
+# Independent subtasks:
+# SubTask 1: Throw Apple in Trash. (Skills Required: GoToObject, PickupObject, ThrowObject)
+# We can perform SubTask 1 with single robot
+
+# CODE
+def throw_apple_in_trash(robot_list):
+    # robot_list = [robot1]
+    # 0: SubTask 1: Throw Apple in Trash
+    # 1: Go to the Apple using robot1.
+    GoToObject(robot_list[0],'Apple')
+    # 2: Pick up the Apple using robot1.
+    PickupObject(robot_list[0],'Apple')
+    # 3: Go to the GarbageCan using robot1.
+    GoToObject(robot_list[0],'GarbageCan')
+    # 4: Throw the Apple using robot1 (ThrowObject takes only 2 arguments: robot and object)
+    ThrowObject(robot_list[0],'Apple')
+
+# Execute SubTask 1
+throw_apple_in_trash([robots[0]])
+# Task throw apple in trash is done
+
+# EXAMPLE 5 - Task Description: Toast bread (SINGLE ROBOT approach)
+# GENERAL TASK DECOMPOSITION
+# Independent subtasks:
+# SubTask 1: Toast Bread. (Skills Required: GoToObject, PickupObject, PutObject, SwitchOn, SwitchOff)
+# We can perform SubTask 1 with single robot
+
+# CODE
+def toast_bread(robot_list):
+    # robot_list = [robot1]
+    # 0: SubTask 1: Toast Bread
+    # 1: Go to the Bread using robot1.
+    GoToObject(robot_list[0],'Bread')
+    # 2: Pick up the Bread using robot1.
+    PickupObject(robot_list[0],'Bread')
+    # 3: Go to the Toaster using robot1.
+    GoToObject(robot_list[0],'Toaster')
+    # 4: Put the Bread in the Toaster using robot1.
+    PutObject(robot_list[0],'Bread', 'Toaster')
+    # 5: Switch on the Toaster using robot1.
+    SwitchOn(robot_list[0],'Toaster')
+    # 6: Wait for bread to toast.
+    time.sleep(5)
+    # 7: Switch off the Toaster using robot1.
+    SwitchOff(robot_list[0],'Toaster')
+
+# Execute SubTask 1
+toast_bread([robots[0]])
+# Task toast bread is done
+
+def put_lettuce_in_fridge(robot_list):
+    # robot_list = [robot1]
+    # 0: SubTask 1: Put Lettuce in the fridge
+    # 1: Go to the Lettuce using robot1.
+    GoToObject(robot_list[0],'Lettuce')
+    # 2: Pick up the Lettuce using robot1.
+    PickupObject(robot_list[0],'Lettuce')
+    # 3: Go to the Fridge using robot1.
+    GoToObject(robot_list[0],'Fridge')
+    # 4: Open the Fridge using robot1.
+    OpenObject(robot_list[0],'Fridge')
+    # 5: Put Lettuce in the Fridge using robot1
+    PutObject(robot_list[0],'Lettuce', 'Fridge')
+    # 6: Close Fridge using robot1
+    CloseObject(robot_list[0],'Fridge')
+
+def put_potato_in_fridge(robot_list):
+    # robot_list = [robot2]
+    # 0: SubTask 2: Put Potato in the fridge
+    # 1: Go to the Potato using robot2.
+    GoToObject(robot_list[0],'Potato')
+    # 2: Pick up the Potato using robot2.
+    PickupObject(robot_list[0],'Potato')
+    # 3: Go to the Fridge using robot2.
+    GoToObject(robot_list[0],'Fridge')
+    # 4: Open the Fridge using robot2.
+    OpenObject(robot_list[0],'Fridge')
+    # 5: Put Potato in the Fridge using robot2
+    PutObject(robot_list[0],'Potato', 'Fridge')
+    # 6: Close Fridge using robot2
+    CloseObject(robot_list[0],'Fridge')
+
+# Parallelize SubTask 1 and SubTask 2
+task1_thread = threading.Thread(target=put_lettuce_in_fridge, args=([robots[0]],))
+task2_thread = threading.Thread(target=put_potato_in_fridge, args=([robots[1]],))
+
+# Start executing SubTask 1 and SubTask 2 in parallel
+task1_thread.start()
+task2_thread.start()
+
+# Wait for both SubTask 1 and SubTask 2 to finish
+task1_thread.join()
+task2_thread.join()
+
+# Task Put two vegetables in the fridge parallely is done

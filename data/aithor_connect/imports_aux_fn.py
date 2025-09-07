@@ -35,7 +35,7 @@ def generate_video():
         if not os.path.isdir(imgs_folder):
             print("The input path: {} you specified does not exist.".format(imgs_folder))
         else:
-            command_set = ['ffmpeg', '-i',
+            command_set = ['ffmpeg', '-y', '-i',
                                 '{}/img_%05d.png'.format(imgs_folder), 
                                 '-framerate', str(frame_rate),
                                 '-pix_fmt', 'yuv420p',

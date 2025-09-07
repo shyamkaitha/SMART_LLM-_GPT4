@@ -20,7 +20,23 @@ import resources.robots as robots
 
 from openai import OpenAI
 
-client = OpenAI()
+# Load API key from file
+def load_api_key():
+    try:
+        with open('api_key.txt', 'r') as f:
+            api_key = f.read().strip()
+        return api_key
+    except FileNotFoundError:
+        print("Error: api_key.txt not found. Please create this file with your OpenAI API key.")
+        return None
+
+# Initialize OpenAI client with API key
+api_key = load_api_key()
+if api_key:
+    client = OpenAI(api_key=api_key)
+else:
+    print("Failed to load API key. Exiting.")
+    exit(1)
 
 
 def LM(prompt, gpt_version, max_tokens=128, temperature=0, stop=None, logprobs=1, frequency_penalty=0):
@@ -83,7 +99,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--floor-plan", type=int, required=True)
     parser.add_argument("--openai-api-key-file", type=str, default="api_key")
-    parser.add_argument("--gpt-version", type=str, default="gpt-4o-mini", 
+    parser.add_argument("--gpt-version", type=str, default="gpt-4", 
                         help="OpenAI model to use (e.g., gpt-4o-mini, gpt-4o, gpt-3.5-turbo, etc.)"
     )
     
@@ -199,8 +215,8 @@ if __name__ == "__main__":
         
         else:          
             # gpt 4.0
-            messages = [{"role": "system", "content": "You are a Robot Task Allocation Expert. Determine whether the subtasks must be performed sequentially or in parallel, or a combination of both based on your reasoning. In the case of Task Allocation based on Robot Skills alone - First check if robot teams are required. Then Ensure that robot skills or robot team skills match the required skills for the subtask when allocating. Make sure that condition is met. In the case of Task Allocation based on Mass alone - First check if robot teams are required. Then Ensure that robot mass capacity or robot team combined mass capacity is greater than or equal to the mass for the object when allocating. Make sure that condition is met. In both the Task Task Allocation based on Mass alone and Task Allocation based on Skill alone, if there are multiple options for allocation, pick the best available option by reasoning to the best of your ability."},{"role": "system", "content": "You are a Robot Task Allocation Expert"},{"role": "user", "content": curr_prompt}]
-            _, text = LM(messages, args.gpt_version, max_tokens=400, frequency_penalty=0.69)
+            messages = [{"role": "system", "content": "You are a Robot Task Allocation Expert. Determine if subtasks must be performed sequentially or in parallel. For skill-based allocation: ensure robot skills match subtask requirements. For mass-based allocation: ensure robot mass capacity >= object mass. Pick the best available option when multiple allocations are possible."},{"role": "user", "content": curr_prompt}]
+            _, text = LM(messages, args.gpt_version, max_tokens=600, frequency_penalty=0.35)
 
         allocated_plan.append(text)
     
@@ -234,8 +250,8 @@ if __name__ == "__main__":
             _, text = LM(curr_prompt, args.gpt_version, max_tokens=1000, stop=["def"], frequency_penalty=0.30)
         else:            
             # using variants of gpt 4 or 3.5
-            messages = [{"role": "system", "content": "You are a Robot Task Allocation Expert"},{"role": "user", "content": curr_prompt}]
-            _, text = LM(messages, args.gpt_version, max_tokens=1400, frequency_penalty=0.4)
+            messages = [{"role": "system", "content": "You are a Robot Task Allocation Expert. Use single robots per task when possible. Robots cannot hand off objects to each other. CRITICAL: When a robot picks up an object, the SAME robot must perform all subsequent actions with that object (throw, put, etc.). Never use different robots for pickup and throw actions."},{"role": "user", "content": curr_prompt}]
+            _, text = LM(messages, args.gpt_version, max_tokens=1000, frequency_penalty=0.3)
 
         code_plan.append(text)
     
@@ -271,5 +287,8 @@ if __name__ == "__main__":
                 a.write(allocated_plan[idx])
                 
             with open(f"./logs/{folder_name}/code_plan.py", 'w') as x:
+                # Add import time if the code uses time.sleep
+                if 'time.sleep' in code_plan[idx] and 'import time' not in code_plan[idx]:
+                    x.write("import time\n\n")
                 x.write(code_plan[idx])
             

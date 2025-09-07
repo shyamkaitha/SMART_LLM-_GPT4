@@ -231,7 +231,7 @@ def GoToObject(robots, dest_obj):
     while all(d > goal_thresh for d in dist_goals):
         for ia, robot in enumerate(robots):
             robot_name = robot['name']
-            agent_id = int(robot_name[-1]) - 1
+            agent_id = ia  # Use loop index instead of calculating from robot name
             
             # get the pose of robot        
             metadata = c.last_event.events[agent_id].metadata

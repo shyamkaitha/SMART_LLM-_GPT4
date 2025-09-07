@@ -36,7 +36,7 @@ def generate_video(input_path, prefix, char_id=0, image_synthesis=['normal'], fr
         print("The input path: {} you specified does not exist.".format(input_path))
     else:
         for vid_mod in image_synthesis:
-            command_set = ['ffmpeg', '-i',
+            command_set = ['ffmpeg', '-y', '-i',
                              '{}/Action_%04d_0_{}.png'.format(vid_folder, vid_mod), 
                              '-framerate', str(frame_rate),
                              '-pix_fmt', 'yuv420p',
@@ -74,8 +74,8 @@ action_queue = []
 task_over = False
 
 def exec_actions():
-    # delete if current output already exist
-    cur_path = os.path.dirname(__file__) + "/*/"
+    # delete if current output already exist (for agent folders only)
+    cur_path = os.path.dirname(__file__) + "/agent_*/"
     for x in glob(cur_path, recursive = True):
         shutil.rmtree (x)
     
