@@ -287,40 +287,6 @@ def toast_bread(robot_list):
 toast_bread([robots[0]])
 # Task toast bread is done
 
-def put_watch_and_keychain_in_drawer(robot_list):
-    # robot_list = [robot1, robot2]
-    # 0: SubTask 1: Put the Watch inside the drawer
-    # 1: Go to the Watch using robot1.
-    GoToObject(robot_list[0],'Watch')
-    # 2: Pick up the Watch using robot1.
-    PickupObject(robot_list[0],'Watch')
-    # 3: Go to the Drawer using robot1.
-    GoToObject(robot_list[0],'Drawer')
-    # 4: Open the Drawer using robot1.
-    OpenObject(robot_list[0],'Drawer')
-    # 5: Put Watch in the Drawer using robot1
-    PutObject(robot_list[0],'Watch', 'Drawer')
-    # 6: Close Drawer using robot1
-    CloseObject(robot_list[0],'Drawer')
-    
-    # 0: SubTask 2: Put the KeyChain inside the drawer
-    # 1: Go to the KeyChain using robot2.
-    GoToObject(robot_list[1],'KeyChain')
-    # 2: Pick up the KeyChain using robot2.
-    PickupObject(robot_list[1],'KeyChain')
-    # 3: Go to the Drawer using robot2.
-    GoToObject(robot_list[1],'Drawer')
-    # 4: Open the Drawer using robot2.
-    OpenObject(robot_list[1],'Drawer')
-    # 5: Put KeyChain in the Drawer using robot2
-    PutObject(robot_list[1],'KeyChain', 'Drawer')
-    # 6: Close Drawer using robot2
-    CloseObject(robot_list[1],'Drawer')
-
-# Execute SubTask 1
-put_watch_and_keychain_in_drawer([robots[0], robots[1]])
-# Task put watch and keychain in drawer is done
-
 def turn_on_sink_faucet_and_put_toilet_paper_in_trash(robot_list):
     # robot_list = [robot1, robot2]
     # 0: SubTask 1: Turn on Sink faucet
