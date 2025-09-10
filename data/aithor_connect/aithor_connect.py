@@ -253,7 +253,13 @@ def GoToObject(robots, dest_obj):
                 'SoapBar': 'BarOfSoap',
                 'BarOfSoap': 'SoapBar',
                 'ScrubBrush': 'DishSponge',
-                'DishSponge': 'ScrubBrush'
+                'DishSponge': 'ScrubBrush',
+                'MobilePhone': 'CellPhone',
+                'Mobile': 'CellPhone',
+                'Phone': 'CellPhone',
+                'CounterTop': 'SideTable',
+                'Counter': 'SideTable',
+                'Table': 'SideTable'
             }
             
             mapped_name = object_mappings.get(dest_obj)
@@ -384,8 +390,19 @@ def PutObject(robot, put_obj, recp):
     objs_center = list([obj["axisAlignedBoundingBox"]["center"] for obj in c.last_event.metadata["objects"]])
     objs_dists = list([obj["distance"] for obj in c.last_event.metadata["objects"]])
 
-    metadata = c.last_event.events[agent_id].metadata
-    robot_location = [metadata["agent"]["position"]["x"], metadata["agent"]["position"]["y"], metadata["agent"]["position"]["z"]]
+    # Fix for threading: Find the correct agent metadata by matching agent_id
+    metadata = None
+    robot_location = None
+    for event in c.last_event.events:
+        if hasattr(event, 'metadata') and event.metadata.get('agent', {}).get('agentId') == agent_id:
+            metadata = event.metadata
+            robot_location = [metadata["agent"]["position"]["x"], metadata["agent"]["position"]["y"], metadata["agent"]["position"]["z"]]
+            break
+    
+    # Fallback: if no matching agent found, use the first available agent metadata
+    if metadata is None and len(c.last_event.events) > 0:
+        metadata = c.last_event.events[0].metadata
+        robot_location = [metadata["agent"]["position"]["x"], metadata["agent"]["position"]["y"], metadata["agent"]["position"]["z"]]
     dist_to_recp = 9999999 # distance b/w robot and the recp obj
     
     # Robust object matching with case-insensitive and flexible matching
@@ -437,7 +454,13 @@ def PutObject(robot, put_obj, recp):
             'SoapBar': 'BarOfSoap',
             'BarOfSoap': 'SoapBar',
             'ScrubBrush': 'DishSponge',
-            'DishSponge': 'ScrubBrush'
+            'DishSponge': 'ScrubBrush',
+            'MobilePhone': 'CellPhone',
+            'Mobile': 'CellPhone',
+            'Phone': 'CellPhone',
+            'CounterTop': 'SideTable',
+            'Counter': 'SideTable',
+            'Table': 'SideTable'
         }
         
         mapped_name = object_mappings.get(recp)
@@ -484,15 +507,20 @@ def SwitchOn(robot, sw_obj):
     
     # all objects apart from Stove Burner
     else:
+        sw_obj_id = None  # Initialize the variable
         for obj in objs:
             match = re.match(sw_obj, obj)
             if match is not None:
                 sw_obj_id = obj
                 break # find the first instance
-        GoToObject(robot, sw_obj_id)
-        time.sleep(1)
-        action_queue.append({'action':'ToggleObjectOn', 'objectId':sw_obj_id, 'agent_id':agent_id})
-        time.sleep(1)            
+        
+        if sw_obj_id is not None:  # Only proceed if we found a match
+            GoToObject(robot, sw_obj_id)
+            time.sleep(1)
+            action_queue.append({'action':'ToggleObjectOn', 'objectId':sw_obj_id, 'agent_id':agent_id})
+            time.sleep(1)
+        else:
+            print(f"Warning: Object '{sw_obj}' not found for SwitchOn")            
         
 def SwitchOff(robot, sw_obj):
     print ("Switching Off: ", sw_obj)
@@ -511,21 +539,27 @@ def SwitchOff(robot, sw_obj):
     
     # all objects apart from Stove Burner
     else:
+        sw_obj_id = None  # Initialize the variable
         for obj in objs:
             match = re.match(sw_obj, obj)
             if match is not None:
                 sw_obj_id = obj
                 break # find the first instance
-        GoToObject(robot, sw_obj_id)
-        time.sleep(1)
-        action_queue.append({'action':'ToggleObjectOff', 'objectId':sw_obj_id, 'agent_id':agent_id})
-        time.sleep(1)      
+        
+        if sw_obj_id is not None:  # Only proceed if we found a match
+            GoToObject(robot, sw_obj_id)
+            time.sleep(1)
+            action_queue.append({'action':'ToggleObjectOff', 'objectId':sw_obj_id, 'agent_id':agent_id})
+            time.sleep(1)
+        else:
+            print(f"Warning: Object '{sw_obj}' not found for SwitchOff")      
     
 def OpenObject(robot, sw_obj):
     robot_name = robot['name']
     agent_id = int(robot_name[-1]) - 1
     objs = list(set([obj["objectId"] for obj in c.last_event.metadata["objects"]]))
     
+    sw_obj_id = None  # Initialize the variable
     for obj in objs:
         match = re.match(sw_obj, obj)
         if match is not None:
@@ -536,16 +570,20 @@ def OpenObject(robot, sw_obj):
     if recp_id is not None:
         sw_obj_id = recp_id
     
-    GoToObject(robot, sw_obj_id)
-    time.sleep(1)
-    action_queue.append({'action':'OpenObject', 'objectId':sw_obj_id, 'agent_id':agent_id})
-    time.sleep(1)
+    if sw_obj_id is not None:  # Only proceed if we found a match
+        GoToObject(robot, sw_obj_id)
+        time.sleep(1)
+        action_queue.append({'action':'OpenObject', 'objectId':sw_obj_id, 'agent_id':agent_id})
+        time.sleep(1)
+    else:
+        print(f"Warning: Object '{sw_obj}' not found for OpenObject")
     
 def CloseObject(robot, sw_obj):
     robot_name = robot['name']
     agent_id = int(robot_name[-1]) - 1
     objs = list(set([obj["objectId"] for obj in c.last_event.metadata["objects"]]))
     
+    sw_obj_id = None  # Initialize the variable
     for obj in objs:
         match = re.match(sw_obj, obj)
         if match is not None:
@@ -556,29 +594,37 @@ def CloseObject(robot, sw_obj):
     if recp_id is not None:
         sw_obj_id = recp_id
         
-    GoToObject(robot, sw_obj_id)
-    time.sleep(1)
-    
-    action_queue.append({'action':'CloseObject', 'objectId':sw_obj_id, 'agent_id':agent_id}) 
-    
-    if recp_id is not None:
-        recp_id = None
-    time.sleep(1)
+    if sw_obj_id is not None:  # Only proceed if we found a match
+        GoToObject(robot, sw_obj_id)
+        time.sleep(1)
+        
+        action_queue.append({'action':'CloseObject', 'objectId':sw_obj_id, 'agent_id':agent_id}) 
+        
+        if recp_id is not None:
+            recp_id = None
+        time.sleep(1)
+    else:
+        print(f"Warning: Object '{sw_obj}' not found for CloseObject")
     
 def BreakObject(robot, sw_obj):
     robot_name = robot['name']
     agent_id = int(robot_name[-1]) - 1
     objs = list(set([obj["objectId"] for obj in c.last_event.metadata["objects"]]))
     
+    sw_obj_id = None  # Initialize the variable
     for obj in objs:
         match = re.match(sw_obj, obj)
         if match is not None:
             sw_obj_id = obj
             break # find the first instance
-    GoToObject(robot, sw_obj_id)
-    time.sleep(1)
-    action_queue.append({'action':'BreakObject', 'objectId':sw_obj_id, 'agent_id':agent_id}) 
-    time.sleep(1)
+    
+    if sw_obj_id is not None:  # Only proceed if we found a match
+        GoToObject(robot, sw_obj_id)
+        time.sleep(1)
+        action_queue.append({'action':'BreakObject', 'objectId':sw_obj_id, 'agent_id':agent_id}) 
+        time.sleep(1)
+    else:
+        print(f"Warning: Object '{sw_obj}' not found for BreakObject")
     
 def SliceObject(robot, sw_obj):
     print ("Slicing: ", sw_obj)

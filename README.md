@@ -40,7 +40,8 @@ Run the following script to execute the above generated scripts and execute it i
 
 The script requires command which needs to be executed as parameter. ```command``` needs to be the folder name in the ```logs``` folder where the executable plans generated are stored. 
 ```
-python3 scripts/execute_plan.py --command {command}
+
+
 ```
 ## Dataset
 The repository contains numerous commands and robots with various skill sets to perform heterogenous robot tasks. 
